@@ -1,7 +1,6 @@
 using StatisticsAnalysisTool.Enumerations;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace StatisticsAnalysisTool.Network;
 
@@ -11,7 +10,7 @@ public static class AlbionServerRegistry
     {
         ServerLocation = ServerLocation.Unknown,
         Name = "Unknown",
-        IpPrefix = string.Empty
+        IpPrefixes = []
     };
 
     public static IReadOnlyCollection<AlbionServerInfo> Servers { get; } =
@@ -20,19 +19,19 @@ public static class AlbionServerRegistry
         {
             ServerLocation = ServerLocation.America,
             Name = "Americas",
-            IpPrefix = "5.188.125"
+            IpPrefixes = ["5.188.125.", "85.234.70."]
         },
         new()
         {
             ServerLocation = ServerLocation.Asia,
             Name = "Asia",
-            IpPrefix = "5.45.187"
+            IpPrefixes = ["5.45.187."]
         },
         new()
         {
             ServerLocation = ServerLocation.Europe,
             Name = "Europe",
-            IpPrefix = "193.169.238"
+            IpPrefixes = ["193.169.238."]
         }
     ];
 
@@ -43,6 +42,17 @@ public static class AlbionServerRegistry
             return Unknown;
         }
 
-        return Servers.FirstOrDefault(x => sourceIp.StartsWith(x.IpPrefix, StringComparison.Ordinal)) ?? Unknown;
+        foreach (var server in Servers)
+        {
+            foreach (var prefix in server.IpPrefixes)
+            {
+                if (sourceIp.StartsWith(prefix, StringComparison.Ordinal))
+                {
+                    return server;
+                }
+            }
+        }
+
+        return Unknown;
     }
 }
