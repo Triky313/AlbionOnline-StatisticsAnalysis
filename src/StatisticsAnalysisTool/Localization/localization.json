@@ -59910,6 +59910,244 @@
           "seg": "Aún no hay datos"
         }
       ]
+    },
+    {
+      "tuid": "AODP_UPLOAD",
+      "tuv": [
+        {
+          "lang": "en-US",
+          "seg": "AODP market data upload"
+        },
+        {
+          "lang": "zh-CN",
+          "seg": "AODP交易数据上报"
+        },
+        {
+          "lang": "zh-TW",
+          "seg": "AODP交易資料上報"
+        }
+      ]
+    },
+    {
+      "tuid": "AODP_UPLOAD_ACTIVE",
+      "tuv": [
+        {
+          "lang": "en-US",
+          "seg": "Upload market data to AODP"
+        },
+        {
+          "lang": "zh-CN",
+          "seg": "上报市场数据到 AODP"
+        },
+        {
+          "lang": "zh-TW",
+          "seg": "上報市場資料到 AODP"
+        }
+      ]
+    },
+    {
+      "tuid": "AODP_UPLOAD_ACTIVE_DESCRIPTION",
+      "tuv": [
+        {
+          "lang": "en-US",
+          "seg": "When enabled, opening the in-game market automatically uploads market orders, trade history and gold prices to the Albion Online Data Project server."
+        },
+        {
+          "lang": "zh-CN",
+          "seg": "开启后打开游戏内市场，会自动将市场挂单、交易历史和金价上报到 AODP 服务器。"
+        },
+        {
+          "lang": "zh-TW",
+          "seg": "開啟後打開遊戲內市場，會自動將市場掛單、交易歷史和金價上報到 AODP 伺服器。"
+        }
+      ]
+    },
+    {
+      "tuid": "AODP_UPLOAD_HINT",
+      "tuv": [
+        {
+          "lang": "en-US",
+          "seg": "Uploads are anonymous and the data is publicly available. After starting the tool, change zones once so your location can be identified. For diagnostics add -aodp to the debug console parameters."
+        },
+        {
+          "lang": "zh-CN",
+          "seg": "上报为匿名，数据公开共享。启动工具后请先切换一次区域，以便识别所在地图。排查问题时可在调试控制台参数中加入 -aodp。"
+        },
+        {
+          "lang": "zh-TW",
+          "seg": "上報為匿名，資料公開共享。啟動工具後請先切換一次區域，以便識別所在地圖。排查問題時可在除錯主控台參數中加入 -aodp。"
+        }
+      ]
+    },
+    {
+      "tuid": "AODP_SERVER",
+      "tuv": [
+        {
+          "lang": "en-US",
+          "seg": "Server"
+        },
+        {
+          "lang": "zh-CN",
+          "seg": "服务器"
+        },
+        {
+          "lang": "zh-TW",
+          "seg": "伺服器"
+        }
+      ]
+    },
+    {
+      "tuid": "AODP_SERVER_UNKNOWN",
+      "tuv": [
+        {
+          "lang": "en-US",
+          "seg": "Not detected yet"
+        },
+        {
+          "lang": "zh-CN",
+          "seg": "尚未识别"
+        },
+        {
+          "lang": "zh-TW",
+          "seg": "尚未識別"
+        }
+      ]
+    },
+    {
+      "tuid": "AODP_LOCATION",
+      "tuv": [
+        {
+          "lang": "en-US",
+          "seg": "Location"
+        },
+        {
+          "lang": "zh-CN",
+          "seg": "所在地图"
+        },
+        {
+          "lang": "zh-TW",
+          "seg": "所在地圖"
+        }
+      ]
+    },
+    {
+      "tuid": "AODP_LOCATION_NOT_SET",
+      "tuv": [
+        {
+          "lang": "en-US",
+          "seg": "Not identified, please change zones"
+        },
+        {
+          "lang": "zh-CN",
+          "seg": "未识别，请切换一次区域"
+        },
+        {
+          "lang": "zh-TW",
+          "seg": "未識別，請切換一次區域"
+        }
+      ]
+    },
+    {
+      "tuid": "AODP_LOCATION_INVALID",
+      "tuv": [
+        {
+          "lang": "en-US",
+          "seg": "not a market location, no uploads"
+        },
+        {
+          "lang": "zh-CN",
+          "seg": "非市场所在地，不会上报"
+        },
+        {
+          "lang": "zh-TW",
+          "seg": "非市場所在地，不會上報"
+        }
+      ]
+    },
+    {
+      "tuid": "AODP_UPLOADED_ORDERS",
+      "tuv": [
+        {
+          "lang": "en-US",
+          "seg": "Orders uploaded"
+        },
+        {
+          "lang": "zh-CN",
+          "seg": "已上报挂单"
+        },
+        {
+          "lang": "zh-TW",
+          "seg": "已上報掛單"
+        }
+      ]
+    },
+    {
+      "tuid": "AODP_UPLOADED_HISTORIES",
+      "tuv": [
+        {
+          "lang": "en-US",
+          "seg": "Histories uploaded"
+        },
+        {
+          "lang": "zh-CN",
+          "seg": "已上报交易历史"
+        },
+        {
+          "lang": "zh-TW",
+          "seg": "已上報交易歷史"
+        }
+      ]
+    },
+    {
+      "tuid": "AODP_UPLOADED_GOLD",
+      "tuv": [
+        {
+          "lang": "en-US",
+          "seg": "Gold prices uploaded"
+        },
+        {
+          "lang": "zh-CN",
+          "seg": "已上报金价"
+        },
+        {
+          "lang": "zh-TW",
+          "seg": "已上報金價"
+        }
+      ]
+    },
+    {
+      "tuid": "AODP_LAST_ERROR",
+      "tuv": [
+        {
+          "lang": "en-US",
+          "seg": "Last error"
+        },
+        {
+          "lang": "zh-CN",
+          "seg": "最近错误"
+        },
+        {
+          "lang": "zh-TW",
+          "seg": "最近錯誤"
+        }
+      ]
+    },
+    {
+      "tuid": "AODP_OPEN_WEBSITE",
+      "tuv": [
+        {
+          "lang": "en-US",
+          "seg": "Open AODP website"
+        },
+        {
+          "lang": "zh-CN",
+          "seg": "打开 AODP 官网"
+        },
+        {
+          "lang": "zh-TW",
+          "seg": "打開 AODP 官網"
+        }
+      ]
     }
   ]
 }

@@ -2,6 +2,7 @@ using Ookii.Dialogs.Wpf;
 using Serilog;
 using StatisticAnalysisTool.Extractor;
 using StatisticAnalysisTool.Extractor.Enums;
+using StatisticsAnalysisTool.Aodp;
 using StatisticsAnalysisTool.Common;
 using StatisticsAnalysisTool.Common.UserSettings;
 using StatisticsAnalysisTool.Diagnostics;
@@ -38,6 +39,7 @@ public class SettingsWindowViewModel : BaseViewModel
     {
         InitializeSettings();
         Translation = new SettingsWindowTranslation();
+        InitAodp();
     }
 
     private void InitializeSettings()
@@ -118,6 +120,9 @@ public class SettingsWindowViewModel : BaseViewModel
         StreamingDamageMeterMaxPlayers = SettingsController.CurrentSettings.StreamingDamageMeterMaxPlayers;
         StreamingFontSizePercentage = SettingsController.CurrentSettings.StreamingFontSizePercentage;
         StreamingBackgroundOpacityPercentage = SettingsController.CurrentSettings.StreamingBackgroundOpacityPercentage;
+
+        // AODP market data upload
+        IsAodpUploadActive = SettingsController.CurrentSettings.IsAodpUploadActive;
     }
 
     public async Task SaveSettingsAsync()
@@ -174,6 +179,8 @@ public class SettingsWindowViewModel : BaseViewModel
         SettingsController.CurrentSettings.StreamingFontSizePercentage = StreamingFontSizePercentage;
         SettingsController.CurrentSettings.StreamingBackgroundOpacityPercentage = StreamingBackgroundOpacityPercentage;
         Streaming.StreamingServer.ApplySettings(mainWindowViewModel);
+
+        SettingsController.CurrentSettings.IsAodpUploadActive = IsAodpUploadActive;
 
         SetBackupStorageDirPath();
         SetNaviTabVisibilities(mainWindowViewModel);
@@ -1263,6 +1270,76 @@ public class SettingsWindowViewModel : BaseViewModel
             field = Math.Clamp(value, 0, 100);
             OnPropertyChanged();
         }
+    }
+
+    #endregion
+
+    #region AODP market data upload
+
+    public const string AodpWebsiteUrl = "https://www.albion-online-data.com/";
+
+    private AodpService _aodpService;
+
+    public bool IsAodpUploadActive
+    {
+        get;
+        set
+        {
+            field = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public string AodpServerText => _aodpService?.CurrentServer?.Name ?? LocalizationController.Translation("AODP_SERVER_UNKNOWN");
+
+    public string AodpLocationText => _aodpService?.LocationValidity switch
+    {
+        AodpLocationValidity.Valid => _aodpService.LocationId,
+        AodpLocationValidity.Invalid => $"{_aodpService.LocationId} ({LocalizationController.Translation("AODP_LOCATION_INVALID")})",
+        _ => LocalizationController.Translation("AODP_LOCATION_NOT_SET")
+    };
+
+    public long AodpOrdersUploaded => _aodpService?.OrdersUploaded ?? 0;
+
+    public long AodpHistoriesUploaded => _aodpService?.HistoriesUploaded ?? 0;
+
+    public long AodpGoldUploaded => _aodpService?.GoldUploaded ?? 0;
+
+    public string AodpLastErrorText => string.IsNullOrEmpty(_aodpService?.LastError) ? "-" : _aodpService.LastError;
+
+    private void InitAodp()
+    {
+        if (!ServiceLocator.IsServiceInDictionary<AodpService>())
+        {
+            return;
+        }
+
+        _aodpService = ServiceLocator.Resolve<AodpService>();
+        _aodpService.PropertyChanged += (_, e) =>
+        {
+            switch (e.PropertyName)
+            {
+                case nameof(AodpService.CurrentServer):
+                    OnPropertyChanged(nameof(AodpServerText));
+                    break;
+                case nameof(AodpService.LocationId):
+                case nameof(AodpService.LocationValidity):
+                    OnPropertyChanged(nameof(AodpLocationText));
+                    break;
+                case nameof(AodpService.OrdersUploaded):
+                    OnPropertyChanged(nameof(AodpOrdersUploaded));
+                    break;
+                case nameof(AodpService.HistoriesUploaded):
+                    OnPropertyChanged(nameof(AodpHistoriesUploaded));
+                    break;
+                case nameof(AodpService.GoldUploaded):
+                    OnPropertyChanged(nameof(AodpGoldUploaded));
+                    break;
+                case nameof(AodpService.LastError):
+                    OnPropertyChanged(nameof(AodpLastErrorText));
+                    break;
+            }
+        };
     }
 
     #endregion
