@@ -4,6 +4,7 @@ using StatisticsAnalysisTool.Common;
 using StatisticsAnalysisTool.Common.UserSettings;
 using StatisticsAnalysisTool.Diagnostics;
 using StatisticsAnalysisTool.Localization;
+using StatisticsAnalysisTool.Aodp;
 using StatisticsAnalysisTool.Network.Handler;
 using StatisticsAnalysisTool.Network.Manager;
 using StatisticsAnalysisTool.Network.PacketProviders;
@@ -45,6 +46,11 @@ public class NetworkManager
     private static IPhotonReceiver Build(TrackingController trackingController)
     {
         ReceiverBuilder builder = ReceiverBuilder.Create();
+
+        if (ServiceLocator.IsServiceInDictionary<AodpService>())
+        {
+            builder.AddObserver(ServiceLocator.Resolve<AodpService>());
+        }
 
         // Event
         builder.AddEventHandler(new NewEquipmentItemEventHandler(trackingController));

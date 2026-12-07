@@ -1,6 +1,7 @@
 using Notification.Wpf;
 using Serilog;
 using Serilog.Events;
+using StatisticsAnalysisTool.Aodp;
 using StatisticsAnalysisTool.Backup;
 using StatisticsAnalysisTool.Common;
 using StatisticsAnalysisTool.Common.UserSettings;
@@ -224,7 +225,12 @@ public partial class App
 
     private void RegisterServicesEarly()
     {
-        ServiceLocator.Register<AlbionServerDetectionService>(new AlbionServerDetectionService());
+        var albionServerDetectionService = new AlbionServerDetectionService();
+        ServiceLocator.Register<AlbionServerDetectionService>(albionServerDetectionService);
+        ServiceLocator.Register<AodpService>(new AodpService(
+            () => albionServerDetectionService.CurrentServerLocation,
+            new AodpUploadQueue(new AodpHttpUploader()),
+            () => SettingsController.CurrentSettings.IsAodpUploadActive));
 
         _mainWindowViewModel = new MainWindowViewModel();
         ServiceLocator.Register<MainWindowViewModel>(_mainWindowViewModel);

@@ -19,7 +19,7 @@ public class DebugConsoleAodpModeTests
     [TestCase("-events 1", false)]
     [TestCase("", false)]
     [TestCase(null, false)]
-    public void Configure_DetectsAodpOnlyMode(string args, bool expected)
+    public void Configure_DetectsAodpOnlyMode(string? args, bool expected)
     {
         DebugConsole.Configure(args);
 

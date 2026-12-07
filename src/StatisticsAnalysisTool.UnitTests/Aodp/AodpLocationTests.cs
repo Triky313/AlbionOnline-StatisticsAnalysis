@@ -23,7 +23,7 @@ public class AodpLocationTests
     [TestCase("PortalCity", "")]
     [TestCase("", "")]
     [TestCase(null, "")]
-    public void Normalize_ReturnsExpectedLocation(string input, string expected)
+    public void Normalize_ReturnsExpectedLocation(string? input, string expected)
     {
         Assert.That(AodpLocation.Normalize(input), Is.EqualTo(expected));
     }
@@ -42,7 +42,7 @@ public class AodpLocationTests
     [TestCase("3005-Auction2", AodpLocationValidity.Valid)]
     [TestCase("@ISLAND@" + IslandGuid, AodpLocationValidity.Invalid)]
     [TestCase("island-player-abc", AodpLocationValidity.Invalid)]
-    public void Validate_ReturnsExpectedValidity(string locationId, AodpLocationValidity expected)
+    public void Validate_ReturnsExpectedValidity(string? locationId, AodpLocationValidity expected)
     {
         Assert.That(AodpLocation.Validate(locationId), Is.EqualTo(expected));
     }

@@ -1,3 +1,4 @@
+using StatisticsAnalysisTool.Diagnostics;
 using StatisticsAnalysisTool.PhotonPackageParser;
 using System.Globalization;
 
@@ -6,10 +7,17 @@ namespace StatisticsAnalysisTool.Network;
 internal sealed class AlbionParser : PhotonParser
 {
     private readonly HandlersCollection _handlers = new();
+    private readonly List<IPacketObserver> _observers = [];
 
     public void AddHandler<TPacket>(PacketHandler<TPacket> handler)
     {
         _handlers.Add(handler);
+    }
+
+    public void AddObserver(IPacketObserver observer)
+    {
+        ArgumentNullException.ThrowIfNull(observer);
+        _observers.Add(observer);
     }
 
     protected override void OnEvent(byte code, Dictionary<byte, object> parameters)
@@ -35,6 +43,18 @@ internal sealed class AlbionParser : PhotonParser
             return;
         }
 
+        foreach (var observer in _observers)
+        {
+            try
+            {
+                observer.OnRequest(operationCode, parameters);
+            }
+            catch (Exception e)
+            {
+                DebugConsole.WriteError(observer.GetType(), e);
+            }
+        }
+
         var requestPacket = new RequestPacket(operationCode, parameters);
 
         _ = _handlers.HandleAsync(requestPacket);
@@ -47,6 +67,18 @@ internal sealed class AlbionParser : PhotonParser
         if (operationCode <= -1)
         {
             return;
+        }
+
+        foreach (var observer in _observers)
+        {
+            try
+            {
+                observer.OnResponse(operationCode, returnCode, parameters);
+            }
+            catch (Exception e)
+            {
+                DebugConsole.WriteError(observer.GetType(), e);
+            }
         }
 
         var responsePacket = new ResponsePacket(operationCode, parameters);

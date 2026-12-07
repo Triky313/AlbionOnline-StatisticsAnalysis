@@ -58,7 +58,7 @@ public class AodpUploadQueueTests
         Assert.That(queue.TryEnqueue(Job("2")), Is.True);
         Assert.That(queue.TryEnqueue(Job("3")), Is.True);
         Assert.That(queue.TryEnqueue(Job("4")), Is.True);
-        uploader.Gate.SetResult();
+        uploader.Gate!.SetResult();
 
         await done.Task.WaitAsync(TimeSpan.FromSeconds(5));
         Assert.That(uploader.Processed, Is.EqualTo(new[] { "1", "3", "4" }));
@@ -66,7 +66,7 @@ public class AodpUploadQueueTests
 
     private sealed class ScriptedUploader(IReadOnlyCollection<string> failIdentifiers) : IAodpUploader
     {
-        public TaskCompletionSource Gate { get; set; }
+        public TaskCompletionSource? Gate { get; set; }
         public TaskCompletionSource Started { get; } = new();
         public List<string> Processed { get; } = [];
 
