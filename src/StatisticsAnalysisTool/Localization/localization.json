@@ -59950,15 +59950,15 @@
       "tuv": [
         {
           "lang": "en-US",
-          "seg": "When enabled, opening the in-game market automatically uploads market orders, trade history and gold prices to the Albion Online Data Project server."
+          "seg": "After enabling, click Save below, then open the in-game marketplace or gold market: market orders, trade history and gold prices are uploaded to the Albion Online Data Project server automatically."
         },
         {
           "lang": "zh-CN",
-          "seg": "开启后打开游戏内市场，会自动将市场挂单、交易历史和金价上报到 AODP 服务器。"
+          "seg": "开启后请点击下方「保存」，然后打开游戏内集市/金币市场，即可自动将市场挂单、交易历史和金价上报到 AODP 服务器。"
         },
         {
           "lang": "zh-TW",
-          "seg": "開啟後打開遊戲內市場，會自動將市場掛單、交易歷史和金價上報到 AODP 伺服器。"
+          "seg": "開啟後請點擊下方「儲存」，然後打開遊戲內集市/金幣市場，即可自動將市場掛單、交易歷史和金價上報到 AODP 伺服器。"
         }
       ]
     },
