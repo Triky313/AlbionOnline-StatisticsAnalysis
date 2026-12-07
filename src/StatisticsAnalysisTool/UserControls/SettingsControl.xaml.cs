@@ -1,5 +1,6 @@
 
 using Serilog;
+using StatisticsAnalysisTool.Aodp;
 using StatisticsAnalysisTool.Backup;
 using StatisticsAnalysisTool.Common;
 using StatisticsAnalysisTool.Common.Shortcut;
@@ -119,6 +120,11 @@ public partial class SettingsControl
         DebugConsole.Attach("SAT Debug Console");
         var args = _settingsWindowViewModel.DebugConsoleFilter;
         DebugConsole.Configure(args);
+
+        if (ServiceLocator.IsServiceInDictionary<AodpService>())
+        {
+            ServiceLocator.Resolve<AodpService>().WriteStatusToConsole();
+        }
     }
 
     private void CloseDebugConsole_Click(object sender, RoutedEventArgs e)

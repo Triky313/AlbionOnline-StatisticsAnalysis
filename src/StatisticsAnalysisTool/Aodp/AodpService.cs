@@ -71,21 +71,69 @@ public sealed class AodpService : IPacketObserver, INotifyPropertyChanged
 
     public string LastError => _lastError;
 
+    public string GetStatusText()
+    {
+        var state = _isEnabled()
+            ? "enabled"
+            : "disabled (turn it on in Settings > AODP market data upload and click Save)";
+        var server = AodpServer.FromLocation(_serverProvider())?.Name ?? "not detected";
+        var location = _state.LocationId;
+        var locationText = AodpLocation.Validate(location) switch
+        {
+            AodpLocationValidity.NotSet => "not set (change zones once)",
+            AodpLocationValidity.Invalid => $"{location} (not a market location)",
+            _ => location
+        };
+
+        return $"AODP upload {state}, server: {server}, location: {locationText}";
+    }
+
+    public void WriteStatusToConsole()
+    {
+        try
+        {
+            AodpLog.Info(GetStatusText());
+        }
+        catch (Exception e)
+        {
+            AodpLog.Error($"Could not read AODP status: {e.Message}");
+        }
+    }
+
     public void OnRequest(short operationCode, IReadOnlyDictionary<byte, object> parameters)
     {
-        RefreshServer();
-        switch (operationCode)
+        try
         {
-            case OpGetGameServerByCluster:
-                UpdateLocationFromCluster(parameters);
-                break;
-            case OpAuctionGetItemAverageStats:
-                RecordHistoryRequest(parameters);
-                break;
+            RefreshServer();
+            switch (operationCode)
+            {
+                case OpGetGameServerByCluster:
+                    UpdateLocationFromCluster(parameters);
+                    break;
+                case OpAuctionGetItemAverageStats:
+                    RecordHistoryRequest(parameters);
+                    break;
+            }
+        }
+        catch (Exception e)
+        {
+            AodpLog.Error($"Processing operation request {operationCode} failed: {e.Message}");
         }
     }
 
     public void OnResponse(short operationCode, short returnCode, IReadOnlyDictionary<byte, object> parameters)
+    {
+        try
+        {
+            HandleResponse(operationCode, parameters);
+        }
+        catch (Exception e)
+        {
+            AodpLog.Error($"Processing operation response {operationCode} failed: {e.Message}");
+        }
+    }
+
+    private void HandleResponse(short operationCode, IReadOnlyDictionary<byte, object> parameters)
     {
         RefreshServer();
         switch (operationCode)
@@ -344,7 +392,7 @@ public sealed class AodpService : IPacketObserver, INotifyPropertyChanged
         {
             if (Interlocked.Exchange(ref _uploadFailing, 1) == 0)
             {
-                Serilog.Log.Error("AODP: upload failed: {Error}", result.Error);
+                AodpLog.FileError($"upload failed: {result.Error}");
             }
 
             _lastError = result.Error;

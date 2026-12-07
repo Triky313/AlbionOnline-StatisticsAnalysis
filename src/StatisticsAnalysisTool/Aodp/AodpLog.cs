@@ -1,4 +1,5 @@
 using Serilog;
+using Serilog.Events;
 using StatisticsAnalysisTool.Diagnostics;
 
 namespace StatisticsAnalysisTool.Aodp;
@@ -9,6 +10,28 @@ namespace StatisticsAnalysisTool.Aodp;
 /// </summary>
 public static class AodpLog
 {
+    private const string AodpPropertyName = "Aodp";
+
+    private static ILogger FileLogger => Log.ForContext(AodpPropertyName, true);
+
+    public static bool IsAodpEvent(LogEvent logEvent)
+    {
+        return logEvent.Properties.ContainsKey(AodpPropertyName);
+    }
+
+    /// <summary>
+    /// Filter for the Serilog console sink, which writes into the debug console window:
+    /// in "-aodp" mode only AODP output belongs there, and AODP file log entries never do.
+    /// </summary>
+    public static bool ShouldWriteToConsoleSink(LogEvent logEvent)
+    {
+        return !DebugConsole.IsAodpOnlyMode && !IsAodpEvent(logEvent);
+    }
+
+    public static void FileError(string message)
+    {
+        FileLogger.Error("AODP: {Message}", message);
+    }
     public static void Debug(string message)
     {
         DebugConsole.WriteAodp(AodpLogLevel.Debug, message);
@@ -24,7 +47,7 @@ public static class AodpLog
         DebugConsole.WriteAodp(AodpLogLevel.Warn, message);
         if (writeToLogFile)
         {
-            Log.Warning("AODP: {Message}", message);
+            FileLogger.Warning("AODP: {Message}", message);
         }
     }
 
@@ -33,7 +56,7 @@ public static class AodpLog
         DebugConsole.WriteAodp(AodpLogLevel.Error, message);
         if (writeToLogFile)
         {
-            Log.Error("AODP: {Message}", message);
+            FileLogger.Error("AODP: {Message}", message);
         }
     }
 }

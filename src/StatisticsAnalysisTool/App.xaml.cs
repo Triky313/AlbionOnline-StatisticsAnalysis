@@ -129,6 +129,7 @@ public partial class App
                 AppDataPaths.SetActiveUserDataServer(SettingsController.CurrentSettings.StartupUserDataServerLocation);
 
                 RegisterServicesEarly();
+                ServiceLocator.Resolve<AodpService>().WriteStatusToConsole();
                 Current.MainWindow = new MainWindow(_mainWindowViewModel);
                 RegisterServicesLate();
 
@@ -211,7 +212,9 @@ public partial class App
     private static void InitLogger()
     {
         Log.Logger = new LoggerConfiguration()
-            .WriteTo.Console()
+            .WriteTo.Logger(console => console
+                .Filter.ByIncludingOnly(AodpLog.ShouldWriteToConsoleSink)
+                .WriteTo.Console())
             .WriteTo.File(
                 AppDataPaths.LogFilePattern,
                 rollingInterval: RollingInterval.Day,
