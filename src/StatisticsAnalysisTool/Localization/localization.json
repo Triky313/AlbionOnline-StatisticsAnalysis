@@ -59713,6 +59713,10 @@
         {
           "lang": "es-ES",
           "seg": "Streaming (OBS)"
+        },
+        {
+          "lang": "ja-JP",
+          "seg": "ストリーミング (OBS)"
         }
       ]
     },
@@ -59726,6 +59730,10 @@
         {
           "lang": "es-ES",
           "seg": "Activar vista para OBS"
+        },
+        {
+          "lang": "ja-JP",
+          "seg": "OBS用のストリーム表示を有効化"
         }
       ]
     },
@@ -59739,6 +59747,10 @@
         {
           "lang": "es-ES",
           "seg": "Inicia una pequeña página web local que puedes añadir a OBS como fuente de navegador. Solo accesible desde este PC. No se muestra nada encima del juego."
+        },
+        {
+          "lang": "ja-JP",
+          "seg": "OBSのブラウザソースとして追加できる小さなローカルWebページを起動します。このPCからのみアクセス可能です。ゲーム画面上には何も表示されません。"
         }
       ]
     },
@@ -59752,6 +59764,10 @@
         {
           "lang": "es-ES",
           "seg": "Puerto"
+        },
+        {
+          "lang": "ja-JP",
+          "seg": "ポート"
         }
       ]
     },
@@ -59765,6 +59781,10 @@
         {
           "lang": "es-ES",
           "seg": "URL para la fuente de navegador"
+        },
+        {
+          "lang": "ja-JP",
+          "seg": "ブラウザソースURL"
         }
       ]
     },
@@ -59778,6 +59798,10 @@
         {
           "lang": "es-ES",
           "seg": "Usa /session, /dps o /gathering en lugar de /stats para mostrar solo una parte, cada una como su propia fuente en OBS. Añade ?demo para ver valores de ejemplo."
+        },
+        {
+          "lang": "ja-JP",
+          "seg": "/stats の代わりに /session、/dps、/gathering を使うと一部分だけ表示でき、それぞれをOBSの個別ソースにできます。?demo を追加するとサンプル値が表示されます。"
         }
       ]
     },
@@ -59791,6 +59815,10 @@
         {
           "lang": "es-ES",
           "seg": "Abrir en el navegador"
+        },
+        {
+          "lang": "ja-JP",
+          "seg": "ブラウザで開く"
         }
       ]
     },
@@ -59804,6 +59832,10 @@
         {
           "lang": "es-ES",
           "seg": "Copiar URL"
+        },
+        {
+          "lang": "ja-JP",
+          "seg": "URLをコピー"
         }
       ]
     },
@@ -59817,6 +59849,10 @@
         {
           "lang": "es-ES",
           "seg": "Sesión (fama, plata, botín, respec, poderío, favor, facción)"
+        },
+        {
+          "lang": "ja-JP",
+          "seg": "セッション（名声、シルバー、戦利品、リスペック、マイト、好意、ファクション）"
         }
       ]
     },
@@ -59830,6 +59866,10 @@
         {
           "lang": "es-ES",
           "seg": "Medidor de daño"
+        },
+        {
+          "lang": "ja-JP",
+          "seg": "ダメージメーター"
         }
       ]
     },
@@ -59843,6 +59883,10 @@
         {
           "lang": "es-ES",
           "seg": "Recolección"
+        },
+        {
+          "lang": "ja-JP",
+          "seg": "採取"
         }
       ]
     },
@@ -59856,6 +59900,10 @@
         {
           "lang": "es-ES",
           "seg": "Jugadores en el medidor de daño"
+        },
+        {
+          "lang": "ja-JP",
+          "seg": "ダメージメーターに表示するプレイヤー数"
         }
       ]
     },
@@ -59869,6 +59917,10 @@
         {
           "lang": "es-ES",
           "seg": "Tamaño del texto"
+        },
+        {
+          "lang": "ja-JP",
+          "seg": "文字サイズ"
         }
       ]
     },
@@ -59882,6 +59934,10 @@
         {
           "lang": "es-ES",
           "seg": "Opacidad del fondo (0% = transparente)"
+        },
+        {
+          "lang": "ja-JP",
+          "seg": "背景の不透明度（0% = 透明）"
         }
       ]
     },
@@ -59895,6 +59951,10 @@
         {
           "lang": "es-ES",
           "seg": "por hora"
+        },
+        {
+          "lang": "ja-JP",
+          "seg": "/時"
         }
       ]
     },
@@ -59908,6 +59968,10 @@
         {
           "lang": "es-ES",
           "seg": "Aún no hay datos"
+        },
+        {
+          "lang": "ja-JP",
+          "seg": "まだデータがありません"
         }
       ]
     }
