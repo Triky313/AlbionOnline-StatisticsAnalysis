@@ -1,4 +1,7 @@
 using NUnit.Framework;
+using Serilog;
+using Serilog.Core;
+using Serilog.Events;
 using StatisticsAnalysisTool.Aodp;
 using StatisticsAnalysisTool.Enumerations;
 
@@ -219,6 +222,104 @@ public class AodpServiceTests
 
         Assert.That(SpinWait.SpinUntil(() => service.LastError == _uploader.FailWith, TimeSpan.FromSeconds(5)), Is.True);
         Assert.That(service.GoldUploaded, Is.EqualTo(0));
+    }
+
+    [Test]
+    public async Task HistoryResponseWhileDisabled_DoesNotConsumeCachedRequest()
+    {
+        var service = new AodpService(() => _server, _queue, () => _enabled, TimeSpan.FromSeconds(30));
+        service.OnResponse(Join, 0, Params((8, "3005")));
+        service.OnRequest(AuctionGetItemAverageStats, Params((1, 50), (2, (byte) 1), (3, (byte) 0), (255, 11)));
+        var response = Params((0, new long[] { 3 }), (1, new long[] { 90000 }), (2, new long[] { 1 }), (255, 11));
+
+        _enabled = false;
+        service.OnResponse(AuctionGetItemAverageStats, 0, response);
+        await Task.Delay(100);
+        _enabled = true;
+        await service.ProcessHistoryResponseAsync(response);
+
+        Assert.That((await FlushAsync()).Single().Topic, Is.EqualTo("markethistories.ingest"));
+    }
+
+    [Test]
+    [NonParallelizable]
+    public async Task SkippedUploads_AreWrittenToLogFileOncePerReason()
+    {
+        var sink = new CollectingSink();
+        var previousLogger = Log.Logger;
+        Log.Logger = new LoggerConfiguration().MinimumLevel.Verbose().WriteTo.Sink(sink).CreateLogger();
+        try
+        {
+            var service = CreateService();
+            for (var i = 0; i < 3; i++)
+            {
+                service.OnResponse(AuctionGetOffers, 0, Params((0, new[] { Order })));
+            }
+
+            _server = ServerLocation.Unknown;
+            for (var i = 0; i < 3; i++)
+            {
+                service.OnResponse(GoldMarketGetAverageInfo, 0, Params((0, new[] { 5000 }), (1, new long[] { 1 })));
+            }
+
+            await FlushAsync();
+            Assert.That(sink.Events.Count(x => x.Level == LogEventLevel.Error), Is.EqualTo(1));
+            Assert.That(sink.Events.Count(x => x.Level == LogEventLevel.Warning), Is.EqualTo(1));
+        }
+        finally
+        {
+            Log.Logger = previousLogger;
+        }
+    }
+
+    [Test]
+    [NonParallelizable]
+    public async Task FailingUploads_AreWrittenToLogFileOncePerOutage()
+    {
+        var sink = new CollectingSink();
+        var previousLogger = Log.Logger;
+        Log.Logger = new LoggerConfiguration().MinimumLevel.Verbose().WriteTo.Sink(sink).CreateLogger();
+        try
+        {
+            _uploader.FailWith = "HTTP Error while proving pow. returned: 502 (bad gateway)";
+            var service = CreateService();
+            for (var i = 0; i < 3; i++)
+            {
+                service.OnResponse(GoldMarketGetAverageInfo, 0, Params((0, new[] { 5000 }), (1, new long[] { 1 })));
+            }
+
+            await FlushAsync();
+            Assert.That(SpinWait.SpinUntil(() => service.LastError != null, TimeSpan.FromSeconds(5)), Is.True);
+            Assert.That(sink.Events.Count(x => x.Level == LogEventLevel.Error), Is.EqualTo(1));
+        }
+        finally
+        {
+            Log.Logger = previousLogger;
+        }
+    }
+
+    private sealed class CollectingSink : ILogEventSink
+    {
+        private readonly List<LogEvent> _events = [];
+
+        public IReadOnlyList<LogEvent> Events
+        {
+            get
+            {
+                lock (_events)
+                {
+                    return _events.ToList();
+                }
+            }
+        }
+
+        public void Emit(LogEvent logEvent)
+        {
+            lock (_events)
+            {
+                _events.Add(logEvent);
+            }
+        }
     }
 
     private sealed class RecordingUploader : IAodpUploader

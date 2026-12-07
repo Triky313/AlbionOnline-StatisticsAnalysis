@@ -74,6 +74,32 @@ public class AodpUploaderTests
         Assert.That(result.Error, Does.Contain("Error in Pow Get request"));
     }
 
+    [Test]
+    public async Task UploadAsync_TruncatesLongErrorBodies()
+    {
+        var uploader = new AodpHttpUploader(new FakeHandler(HttpStatusCode.BadGateway, errorBody: new string('x', 5000)));
+        var job = new AodpUploadJob("goldprices.ingest", "{}", AodpServer.FromLocation(ServerLocation.America), "id-4", 1);
+
+        var result = await uploader.UploadAsync(job, CancellationToken.None);
+
+        Assert.That(result.Success, Is.False);
+        Assert.That(result.Error, Does.Contain("502"));
+        Assert.That(result.Error.Length, Is.LessThan(300));
+    }
+
+    [Test]
+    public async Task UploadAsync_GivesUpOnUnsolvablePow()
+    {
+        // "0101" can never match, every hex character's ASCII code starts with 0011 or 0110.
+        var uploader = new AodpHttpUploader(new FakeHandler(HttpStatusCode.OK, wanted: "0101"), TimeSpan.FromMilliseconds(200));
+        var job = new AodpUploadJob("goldprices.ingest", "{}", AodpServer.FromLocation(ServerLocation.America), "id-5", 1);
+
+        var result = await uploader.UploadAsync(job, CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(10));
+
+        Assert.That(result.Success, Is.False);
+        Assert.That(result.Error, Does.Contain("timed out"));
+    }
+
     private static Dictionary<string, string> ParseForm(string body)
     {
         return body.Split('&')
@@ -83,7 +109,7 @@ public class AodpUploaderTests
 
     private sealed record RecordedRequest(HttpMethod Method, string Uri, string UserAgent, string Body);
 
-    private sealed class FakeHandler(HttpStatusCode postStatus) : HttpMessageHandler
+    private sealed class FakeHandler(HttpStatusCode postStatus, string wanted = "0110", string errorBody = "boom") : HttpMessageHandler
     {
         public List<RecordedRequest> Requests { get; } = [];
 
@@ -94,10 +120,10 @@ public class AodpUploaderTests
 
             if (request.Method == HttpMethod.Get)
             {
-                return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{\"key\":\"powkey\",\"wanted\":\"0110\"}") };
+                return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent($"{{\"key\":\"powkey\",\"wanted\":\"{wanted}\"}}") };
             }
 
-            return new HttpResponseMessage(postStatus) { Content = new StringContent(postStatus == HttpStatusCode.OK ? "OK" : "boom") };
+            return new HttpResponseMessage(postStatus) { Content = new StringContent(postStatus == HttpStatusCode.OK ? "OK" : errorBody) };
         }
     }
 

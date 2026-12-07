@@ -1,3 +1,4 @@
+using StatisticsAnalysisTool.Diagnostics;
 using StatisticsAnalysisTool.Enumerations;
 using StatisticsAnalysisTool.Network;
 using System;
@@ -42,6 +43,8 @@ public sealed class AodpService : IPacketObserver, INotifyPropertyChanged
     private long _goldUploaded;
     private string _lastError;
     private AodpServer _currentServer;
+    private string _lastFileLoggedSkipReason;
+    private int _uploadFailing;
 
     public AodpService(Func<ServerLocation> serverProvider, AodpUploadQueue queue, Func<bool> isEnabled, TimeSpan? historyWait = null)
     {
@@ -101,7 +104,11 @@ public sealed class AodpService : IPacketObserver, INotifyPropertyChanged
                 ProcessMarketOrders(parameters, "buy");
                 break;
             case OpAuctionGetItemAverageStats:
-                _ = ProcessHistoryResponseSafeAsync(parameters);
+                if (_isEnabled())
+                {
+                    _ = ProcessHistoryResponseSafeAsync(parameters);
+                }
+
                 break;
             case OpGoldMarketGetAverageInfo:
                 ProcessGoldPrices(parameters);
@@ -218,10 +225,11 @@ public sealed class AodpService : IPacketObserver, INotifyPropertyChanged
         var server = AodpServer.FromLocation(_serverProvider());
         if (server == null)
         {
-            AodpLog.Warn("Albion server not detected yet, skipping upload.");
+            ReportSkip("server-unknown", AodpLogLevel.Warn, "Albion server not detected yet, skipping upload.");
             return;
         }
 
+        Interlocked.Exchange(ref _lastFileLoggedSkipReason, null);
         var identifier = Guid.NewGuid().ToString();
         AodpLog.Info(logMessage(identifier));
         _queue.TryEnqueue(new AodpUploadJob(topic, AodpPayloadBuilder.Serialize(upload), server, identifier, recordCount));
@@ -234,11 +242,27 @@ public sealed class AodpService : IPacketObserver, INotifyPropertyChanged
             case AodpLocationValidity.Valid:
                 return true;
             case AodpLocationValidity.NotSet:
-                AodpLog.Error("The players location has not yet been set. Please transition zones so the location can be identified.");
+                ReportSkip("location-not-set", AodpLogLevel.Error, "The players location has not yet been set. Please transition zones so the location can be identified.");
                 return false;
             default:
-                AodpLog.Error("The players location is not valid. Please transition zones so the location can be fixed.");
+                ReportSkip("location-invalid", AodpLogLevel.Error, "The players location is not valid. Please transition zones so the location can be fixed.");
                 return false;
+        }
+    }
+
+    /// <summary>
+    /// Writes a skip reason to the console every time, but to the log file only when the reason changes.
+    /// </summary>
+    private void ReportSkip(string reason, AodpLogLevel level, string message)
+    {
+        var writeToLogFile = Interlocked.Exchange(ref _lastFileLoggedSkipReason, reason) != reason;
+        if (level == AodpLogLevel.Warn)
+        {
+            AodpLog.Warn(message, writeToLogFile);
+        }
+        else
+        {
+            AodpLog.Error(message, writeToLogFile);
         }
     }
 
@@ -318,10 +342,17 @@ public sealed class AodpService : IPacketObserver, INotifyPropertyChanged
     {
         if (!result.Success)
         {
+            if (Interlocked.Exchange(ref _uploadFailing, 1) == 0)
+            {
+                Serilog.Log.Error("AODP: upload failed: {Error}", result.Error);
+            }
+
             _lastError = result.Error;
             OnPropertyChanged(nameof(LastError));
             return;
         }
+
+        Interlocked.Exchange(ref _uploadFailing, 0);
 
         switch (job.Topic)
         {

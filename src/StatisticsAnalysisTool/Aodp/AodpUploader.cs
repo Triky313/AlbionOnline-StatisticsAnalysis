@@ -25,12 +25,15 @@ public interface IAodpUploader
 public sealed class AodpHttpUploader : IAodpUploader, IDisposable
 {
     private const int MaximumWantedLength = 512;
+    private const int MaximumErrorBodyLength = 200;
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(30);
 
     private readonly HttpClient _httpClient;
+    private readonly TimeSpan _powTimeout;
 
-    public AodpHttpUploader(HttpMessageHandler handler = null)
+    public AodpHttpUploader(HttpMessageHandler handler = null, TimeSpan? powTimeout = null)
     {
+        _powTimeout = powTimeout ?? TimeSpan.FromSeconds(60);
         _httpClient = handler == null ? new HttpClient() : new HttpClient(handler, disposeHandler: true);
         _httpClient.Timeout = Timeout;
         _httpClient.DefaultRequestHeaders.UserAgent.ParseAdd(UserAgent);
@@ -49,7 +52,20 @@ public sealed class AodpHttpUploader : IAodpUploader, IDisposable
             return Fail(pow.Error);
         }
 
-        var solution = AodpPow.Solve(pow.Challenge.Key, pow.Challenge.Wanted, cancellationToken);
+        string solution;
+        using (var powCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken))
+        {
+            powCts.CancelAfter(_powTimeout);
+            try
+            {
+                var challenge = pow.Challenge;
+                solution = await Task.Run(() => AodpPow.Solve(challenge.Key, challenge.Wanted, powCts.Token), powCts.Token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                return Fail($"Error while solving pow: timed out after {_powTimeout.TotalSeconds:0.#}s");
+            }
+        }
 
         var form = new FormUrlEncodedContent(new Dictionary<string, string>
         {
@@ -66,7 +82,7 @@ public sealed class AodpHttpUploader : IAodpUploader, IDisposable
             if (response.StatusCode != HttpStatusCode.OK)
             {
                 var body = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-                return Fail($"HTTP Error while proving pow. returned: {(int) response.StatusCode} ({body})");
+                return Fail($"HTTP Error while proving pow. returned: {(int) response.StatusCode} ({Truncate(body)})");
             }
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
@@ -116,8 +132,15 @@ public sealed class AodpHttpUploader : IAodpUploader, IDisposable
 
     private static AodpUploadResult Fail(string error)
     {
-        AodpLog.Error(error);
+        // The service writes upload failures to the log file once per outage.
+        AodpLog.Error(error, writeToLogFile: false);
         return new AodpUploadResult(false, error);
+    }
+
+    private static string Truncate(string text)
+    {
+        text = (text ?? string.Empty).Trim();
+        return text.Length <= MaximumErrorBodyLength ? text : text[..MaximumErrorBodyLength] + "...";
     }
 
     private sealed class PowChallenge
