@@ -213,6 +213,25 @@ public class AodpServiceTests
     }
 
     [Test]
+    public async Task MarketHistory_ResponseWaitsForDelayedRequestSharingCacheSlot()
+    {
+        var service = new AodpService(() => _server, _queue, () => _enabled, TimeSpan.FromSeconds(5));
+        service.OnResponse(Join, 0, Params((8, "3005")));
+        service.OnRequest(AuctionGetItemAverageStats, Params((1, 50), (2, (byte) 1), (3, (byte) 0), (255, 7)));
+
+        var pendingResponse = service.ProcessHistoryResponseAsync(Params((0, new long[] { 3 }), (1, new long[] { 22222 }), (2, new long[] { 1 }), (255, 8199)));
+        await Task.Delay(100);
+        Assert.That(pendingResponse.IsCompleted, Is.False);
+
+        service.OnRequest(AuctionGetItemAverageStats, Params((1, 60), (2, (byte) 2), (3, (byte) 1), (255, 8199)));
+        await pendingResponse.WaitAsync(TimeSpan.FromSeconds(5));
+
+        var jobs = await FlushAsync();
+        Assert.That(jobs.Single().NatsMessage, Does.StartWith("{\"AlbionId\":60,\"LocationId\":\"3005\",\"QualityLevel\":2,\"Timescale\":1,"));
+        Assert.That(jobs[0].NatsMessage, Does.Contain("22222"));
+    }
+
+    [Test]
     public async Task MarketHistory_RequestIsConsumedOnce()
     {
         var service = CreateService();
