@@ -137,12 +137,36 @@ public class AodpServiceTests
     }
 
     [Test]
-    public void ImplausibleJoinLocation_DoesNotOverwriteKnownLocation()
+    public async Task UnrecognizedJoinLocation_ClearsKnownLocation()
     {
         var service = CreateService();
         service.OnResponse(Join, 0, Params((8, "3005")));
 
-        service.OnResponse(Join, 0, Params((8, "garbage")));
+        service.OnResponse(Join, 0, Params((8, "@HIDEOUT@2306@29c344b3-2138-421d-a97c-06e29d4759ec")));
+        service.OnResponse(AuctionGetOffers, 0, Params((0, new[] { Order })));
+
+        Assert.That(await FlushAsync(), Is.Empty);
+        Assert.That(service.LocationValidity, Is.EqualTo(AodpLocationValidity.NotSet));
+    }
+
+    [Test]
+    public void JoinWithoutLocation_KeepsKnownLocation()
+    {
+        var service = CreateService();
+        service.OnResponse(Join, 0, Params((8, "3005")));
+
+        service.OnResponse(Join, 0, Params((0, 1)));
+
+        Assert.That(service.LocationId, Is.EqualTo("3005"));
+    }
+
+    [Test]
+    public void UnrecognizedClusterLocation_DoesNotOverwriteKnownLocation()
+    {
+        var service = CreateService();
+        service.OnResponse(Join, 0, Params((8, "3005")));
+
+        service.OnRequest(GetGameServerByCluster, Params((0, "garbage")));
 
         Assert.That(service.LocationId, Is.EqualTo("3005"));
     }

@@ -316,9 +316,23 @@ public sealed class AodpService : IPacketObserver, INotifyPropertyChanged
 
     private void UpdateLocationFromJoin(IReadOnlyDictionary<byte, object> parameters)
     {
-        var location = AodpLocation.Normalize(GetString(parameters, 8));
+        var rawLocation = GetString(parameters, 8);
+        if (string.IsNullOrWhiteSpace(rawLocation))
+        {
+            return;
+        }
+
+        // A join response confirms the zone change, so an unrecognized location (e.g. a hideout)
+        // must not leave the previous market location in place.
+        var location = AodpLocation.Normalize(rawLocation);
         if (location.Length == 0)
         {
+            if (_state.LocationId.Length > 0 && _isEnabled())
+            {
+                AodpLog.Info($"Clearing player location, {rawLocation} is not a market location.");
+            }
+
+            SetLocation(string.Empty);
             return;
         }
 
