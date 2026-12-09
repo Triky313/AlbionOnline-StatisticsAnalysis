@@ -307,6 +307,75 @@
                     </StackPanel>
                 </Border>
 
+                <!-- AODP market data upload -->
+                <Border Style="{StaticResource Settings.Card}">
+                    <StackPanel>
+                        <Border Style="{StaticResource Settings.CardHeader}">
+                            <TextBlock Text="{Binding Translation.AodpUpload, FallbackValue=AODP_UPLOAD}" Style="{StaticResource Settings.CardTitle}" />
+                        </Border>
+
+                        <Grid Margin="14,12,14,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="16" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <CheckBox IsChecked="{Binding IsAodpUploadActive}" Margin="0,0,0,10" Style="{StaticResource Settings.OptionCheckBox}">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Translation.AodpUploadActive, FallbackValue=AODP_UPLOAD_ACTIVE}" Style="{StaticResource Settings.OptionTitle}" />
+                                        <TextBlock Text="{Binding Translation.AodpUploadActiveDescription, FallbackValue=AODP_UPLOAD_ACTIVE_DESCRIPTION}" Style="{StaticResource Settings.DescriptionText}" />
+                                    </StackPanel>
+                                </CheckBox>
+
+                                <TextBlock Text="{Binding Translation.AodpUploadHint, FallbackValue=AODP_UPLOAD_HINT}" Margin="0,0,0,10" Style="{StaticResource Settings.DescriptionText}" />
+
+                                <WrapPanel Margin="0,0,0,10">
+                                    <Button Content="{Binding Translation.AodpOpenWebsite, FallbackValue=AODP_OPEN_WEBSITE}"
+                                            Margin="0,0,6,6"
+                                            Style="{StaticResource Settings.Button}"
+                                            Click="OpenAodpWebsite_Click" />
+                                </WrapPanel>
+                            </StackPanel>
+
+                            <Grid Grid.Column="2" Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding Translation.AodpServer, FallbackValue=AODP_SERVER}" Margin="0,0,0,6" Style="{StaticResource Settings.FieldLabel}" />
+                                <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding AodpServerText}" Margin="0,0,0,6" TextWrapping="Wrap" Style="{StaticResource Settings.DescriptionText}" />
+
+                                <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding Translation.AodpLocation, FallbackValue=AODP_LOCATION}" Margin="0,0,0,6" Style="{StaticResource Settings.FieldLabel}" />
+                                <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding AodpLocationText}" Margin="0,0,0,6" TextWrapping="Wrap" Style="{StaticResource Settings.DescriptionText}" />
+
+                                <TextBlock Grid.Row="2" Grid.Column="0" Text="{Binding Translation.AodpUploadedOrders, FallbackValue=AODP_UPLOADED_ORDERS}" Margin="0,0,0,6" Style="{StaticResource Settings.FieldLabel}" />
+                                <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding AodpOrdersUploaded}" Margin="0,0,0,6" Style="{StaticResource Settings.DescriptionText}" />
+
+                                <TextBlock Grid.Row="3" Grid.Column="0" Text="{Binding Translation.AodpUploadedHistories, FallbackValue=AODP_UPLOADED_HISTORIES}" Margin="0,0,0,6" Style="{StaticResource Settings.FieldLabel}" />
+                                <TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding AodpHistoriesUploaded}" Margin="0,0,0,6" Style="{StaticResource Settings.DescriptionText}" />
+
+                                <TextBlock Grid.Row="4" Grid.Column="0" Text="{Binding Translation.AodpUploadedGold, FallbackValue=AODP_UPLOADED_GOLD}" Margin="0,0,0,6" Style="{StaticResource Settings.FieldLabel}" />
+                                <TextBlock Grid.Row="4" Grid.Column="2" Text="{Binding AodpGoldUploaded}" Margin="0,0,0,6" Style="{StaticResource Settings.DescriptionText}" />
+
+                                <TextBlock Grid.Row="5" Grid.Column="0" Text="{Binding Translation.AodpLastError, FallbackValue=AODP_LAST_ERROR}" Style="{StaticResource Settings.FieldLabel}" />
+                                <TextBlock Grid.Row="5" Grid.Column="2" Text="{Binding AodpLastErrorText}" TextWrapping="Wrap" Style="{StaticResource Settings.DescriptionText}" />
+                            </Grid>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
                 <!-- Server -->
                 <Border Style="{StaticResource Settings.Card}">
                     <StackPanel>

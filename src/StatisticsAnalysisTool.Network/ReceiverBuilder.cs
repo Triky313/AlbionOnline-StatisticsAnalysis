@@ -31,6 +31,11 @@ public sealed class ReceiverBuilder
         AddHandler(handler);
     }
 
+    public void AddObserver(IPacketObserver observer)
+    {
+        _parser.AddObserver(observer);
+    }
+
     public IPhotonReceiver Build()
     {
         return _parser;

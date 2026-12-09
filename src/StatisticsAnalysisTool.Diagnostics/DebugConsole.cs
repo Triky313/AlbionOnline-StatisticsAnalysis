@@ -35,6 +35,13 @@ public static class DebugConsole
 
     public static bool IsAttached => _attached;
 
+    private static volatile bool _aodpOnly;
+
+    /// <summary>
+    /// True when the filter contains "-aodp": only AODP upload logs are written to the console.
+    /// </summary>
+    public static bool IsAodpOnlyMode => _aodpOnly;
+
     public static bool Attach(string title = "Debug Console")
     {
         lock (Lock)
@@ -115,6 +122,7 @@ public static class DebugConsole
 
     /// <summary>
     /// "-events 1,2 -operations 5"  OR  "-events-ignore 3,4 -operations-ignore 0"
+    /// "-aodp": only AODP upload logs.
     /// Leer: alles.
     /// </summary>
     public static void Configure(string? args)
@@ -126,6 +134,7 @@ public static class DebugConsole
             OpsInclude.Clear();
             OpsIgnore.Clear();
             _useIncludeMode = false;
+            _aodpOnly = false;
 
             if (string.IsNullOrWhiteSpace(args))
             {
@@ -137,6 +146,12 @@ public static class DebugConsole
 
             for (int i = 0; i < t.Count; i++)
             {
+                if (string.Equals(t[i], "-aodp", StringComparison.OrdinalIgnoreCase))
+                {
+                    _aodpOnly = true;
+                    continue;
+                }
+
                 switch (t[i])
                 {
                     case "-events":
@@ -235,7 +250,7 @@ public static class DebugConsole
 
     public static void LogEvent(byte eventCode, IReadOnlyDictionary<byte, object> parameters)
     {
-        if (!_attached)
+        if (!_attached || _aodpOnly)
         {
             return;
         }
@@ -259,7 +274,7 @@ public static class DebugConsole
 
     public static void LogOperationRequest(byte opCode, IReadOnlyDictionary<byte, object> parameters)
     {
-        if (!_attached)
+        if (!_attached || _aodpOnly)
         {
             return;
         }
@@ -284,7 +299,7 @@ public static class DebugConsole
     public static void LogOperationResponse(byte opCode, short returnCode, string debugMessage,
         IReadOnlyDictionary<byte, object> parameters)
     {
-        if (!_attached)
+        if (!_attached || _aodpOnly)
         {
             return;
         }
@@ -736,7 +751,58 @@ public static class DebugConsole
         }
     }
 
+    public static void WriteAodp(AodpLogLevel level, string message)
+    {
+        if (!_attached || !_aodpOnly)
+        {
+            return;
+        }
+
+        var line = FormatAodpLine(level, message, DateTimeOffset.Now);
+        var (ansiColor, fallback) = level switch
+        {
+            AodpLogLevel.Debug => ("37", ColDebug),
+            AodpLogLevel.Warn => ("33", ColWarn),
+            AodpLogLevel.Error => ("31", ColError),
+            _ => ("36", ConsoleColor.Cyan)
+        };
+
+        if (_ansiEnabled)
+        {
+            // Like logrus with ForceColors: only the level is colored.
+            line = $"\x1b[{ansiColor}m{line[..4]}\x1b[0m{line[4..]}";
+        }
+
+        EnqRaw(line, fallback);
+    }
+
+    /// <summary>
+    /// Formats a line like logrus' TextFormatter with FullTimestamp, as used by albiondata-client.
+    /// </summary>
+    public static string FormatAodpLine(AodpLogLevel level, string message, DateTimeOffset time)
+    {
+        var levelText = level switch
+        {
+            AodpLogLevel.Debug => "DEBU",
+            AodpLogLevel.Warn => "WARN",
+            AodpLogLevel.Error => "ERRO",
+            _ => "INFO"
+        };
+
+        return $"{levelText}[{time.ToString("yyyy-MM-dd'T'HH:mm:sszzz", CultureInfo.InvariantCulture)}] {message}";
+    }
+
     private static void Enq(string line, ConsoleColor fallback)
+    {
+        if (_aodpOnly)
+        {
+            return;
+        }
+
+        EnqRaw(line, fallback);
+    }
+
+    private static void EnqRaw(string line, ConsoleColor fallback)
     {
         if (!_enqOpen)
         {

@@ -163,4 +163,10 @@ public class SettingsObject
     public double StreamingBackgroundOpacityPercentage { get; set; } = 60;
 
     #endregion
+
+    #region AODP market data upload
+
+    public bool IsAodpUploadActive { get; set; } = false;
+
+    #endregion
 }

@@ -1,6 +1,7 @@
 using Notification.Wpf;
 using Serilog;
 using Serilog.Events;
+using StatisticsAnalysisTool.Aodp;
 using StatisticsAnalysisTool.Backup;
 using StatisticsAnalysisTool.Common;
 using StatisticsAnalysisTool.Common.UserSettings;
@@ -128,6 +129,7 @@ public partial class App
                 AppDataPaths.SetActiveUserDataServer(SettingsController.CurrentSettings.StartupUserDataServerLocation);
 
                 RegisterServicesEarly();
+                ServiceLocator.Resolve<AodpService>().WriteStatusToConsole();
                 Current.MainWindow = new MainWindow(_mainWindowViewModel);
                 RegisterServicesLate();
 
@@ -210,7 +212,9 @@ public partial class App
     private static void InitLogger()
     {
         Log.Logger = new LoggerConfiguration()
-            .WriteTo.Console()
+            .WriteTo.Logger(console => console
+                .Filter.ByIncludingOnly(AodpLog.ShouldWriteToConsoleSink)
+                .WriteTo.Console())
             .WriteTo.File(
                 AppDataPaths.LogFilePattern,
                 rollingInterval: RollingInterval.Day,
@@ -224,7 +228,13 @@ public partial class App
 
     private void RegisterServicesEarly()
     {
-        ServiceLocator.Register<AlbionServerDetectionService>(new AlbionServerDetectionService());
+        var albionServerDetectionService = new AlbionServerDetectionService();
+        ServiceLocator.Register<AlbionServerDetectionService>(albionServerDetectionService);
+        Func<bool> isAodpUploadActive = () => SettingsController.CurrentSettings.IsAodpUploadActive;
+        ServiceLocator.Register<AodpService>(new AodpService(
+            () => albionServerDetectionService.CurrentServerLocation,
+            new AodpUploadQueue(new AodpHttpUploader(), isAodpUploadActive),
+            isAodpUploadActive));
 
         _mainWindowViewModel = new MainWindowViewModel();
         ServiceLocator.Register<MainWindowViewModel>(_mainWindowViewModel);

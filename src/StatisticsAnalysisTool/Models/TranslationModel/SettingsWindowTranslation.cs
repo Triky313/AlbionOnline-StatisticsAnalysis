@@ -45,6 +45,17 @@ public class SettingsWindowTranslation
     public static string StreamingMaxPlayers => LocalizationController.Translation("STREAMING_MAX_PLAYERS");
     public static string StreamingFontSize => LocalizationController.Translation("STREAMING_FONT_SIZE");
     public static string StreamingBackgroundOpacity => LocalizationController.Translation("STREAMING_BACKGROUND_OPACITY");
+    public static string AodpUpload => LocalizationController.Translation("AODP_UPLOAD");
+    public static string AodpUploadActive => LocalizationController.Translation("AODP_UPLOAD_ACTIVE");
+    public static string AodpUploadActiveDescription => LocalizationController.Translation("AODP_UPLOAD_ACTIVE_DESCRIPTION");
+    public static string AodpUploadHint => LocalizationController.Translation("AODP_UPLOAD_HINT");
+    public static string AodpServer => LocalizationController.Translation("AODP_SERVER");
+    public static string AodpLocation => LocalizationController.Translation("AODP_LOCATION");
+    public static string AodpUploadedOrders => LocalizationController.Translation("AODP_UPLOADED_ORDERS");
+    public static string AodpUploadedHistories => LocalizationController.Translation("AODP_UPLOADED_HISTORIES");
+    public static string AodpUploadedGold => LocalizationController.Translation("AODP_UPLOADED_GOLD");
+    public static string AodpLastError => LocalizationController.Translation("AODP_LAST_ERROR");
+    public static string AodpOpenWebsite => LocalizationController.Translation("AODP_OPEN_WEBSITE");
     public static string StartWithWindows => LocalizationController.Translation("START_WITH_WINDOWS");
     public static string StartWithWindowsDescription => LocalizationController.Translation("START_WITH_WINDOWS_DESCRIPTION");
     public static string StartInSystemTray => LocalizationController.Translation("START_IN_SYSTEM_TRAY");

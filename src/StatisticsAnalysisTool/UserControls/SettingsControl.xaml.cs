@@ -1,5 +1,6 @@
 
 using Serilog;
+using StatisticsAnalysisTool.Aodp;
 using StatisticsAnalysisTool.Backup;
 using StatisticsAnalysisTool.Common;
 using StatisticsAnalysisTool.Common.Shortcut;
@@ -97,11 +98,33 @@ public partial class SettingsControl
         ShortcutController.CreateShortcut();
     }
 
+    private void OpenAodpWebsite_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            _ = Process.Start(new ProcessStartInfo
+            {
+                FileName = SettingsWindowViewModel.AodpWebsiteUrl,
+                UseShellExecute = true
+            });
+        }
+        catch (Exception ex)
+        {
+            DebugConsole.WriteError(MethodBase.GetCurrentMethod()?.DeclaringType, ex);
+            Log.Error(ex, "{message}", MethodBase.GetCurrentMethod()?.DeclaringType);
+        }
+    }
+
     private void OpenDebugConsole_Click(object sender, RoutedEventArgs e)
     {
         DebugConsole.Attach("SAT Debug Console");
         var args = _settingsWindowViewModel.DebugConsoleFilter;
         DebugConsole.Configure(args);
+
+        if (ServiceLocator.IsServiceInDictionary<AodpService>())
+        {
+            ServiceLocator.Resolve<AodpService>().WriteStatusToConsole();
+        }
     }
 
     private void CloseDebugConsole_Click(object sender, RoutedEventArgs e)
