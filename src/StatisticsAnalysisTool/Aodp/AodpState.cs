@@ -10,7 +10,7 @@ public sealed class AodpState
     public const int CacheSize = 8192;
 
     private readonly object _lock = new();
-    private readonly AodpHistoryRequest[] _historyRequests = new AodpHistoryRequest[CacheSize];
+    private readonly CachedHistoryRequest[] _historyRequests = new CachedHistoryRequest[CacheSize];
     private string _locationId = string.Empty;
 
     public string LocationId
@@ -40,7 +40,7 @@ public sealed class AodpState
     {
         lock (_lock)
         {
-            _historyRequests[GetCacheIndex(messageId)] = request;
+            _historyRequests[GetCacheIndex(messageId)] = new CachedHistoryRequest(messageId, request);
         }
     }
 
@@ -49,16 +49,22 @@ public sealed class AodpState
         lock (_lock)
         {
             var index = GetCacheIndex(messageId);
-            request = _historyRequests[index];
+            var cached = _historyRequests[index];
+            request = default;
 
             // Like albiondata-client, an albion id below 1 means "no request cached".
-            if (request.AlbionId < 1)
+            // The slot is shared by every message id with the same index, so a cached request
+            // for another message id must stay for its own response.
+            if (cached.Request.AlbionId < 1 || cached.MessageId != messageId)
             {
                 return false;
             }
 
+            request = cached.Request;
             _historyRequests[index] = default;
             return true;
         }
     }
+
+    private readonly record struct CachedHistoryRequest(int MessageId, AodpHistoryRequest Request);
 }

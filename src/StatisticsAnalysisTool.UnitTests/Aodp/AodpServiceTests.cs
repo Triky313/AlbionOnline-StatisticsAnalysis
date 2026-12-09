@@ -174,6 +174,21 @@ public class AodpServiceTests
     }
 
     [Test]
+    public async Task MarketHistory_ResponseSharingCacheSlotDoesNotConsumeOtherRequest()
+    {
+        var service = CreateService();
+        service.OnResponse(Join, 0, Params((8, "3005")));
+        service.OnRequest(AuctionGetItemAverageStats, Params((1, 50), (2, (byte) 1), (3, (byte) 0), (255, 7)));
+
+        await service.ProcessHistoryResponseAsync(Params((0, new long[] { 3 }), (1, new long[] { 11111 }), (2, new long[] { 1 }), (255, 8199)));
+        await service.ProcessHistoryResponseAsync(Params((0, new long[] { 3 }), (1, new long[] { 90000 }), (2, new long[] { 1 }), (255, 7)));
+
+        var jobs = await FlushAsync();
+        Assert.That(jobs.Single().Topic, Is.EqualTo("markethistories.ingest"));
+        Assert.That(jobs[0].NatsMessage, Does.Contain("90000").And.Not.Contain("11111"));
+    }
+
+    [Test]
     public async Task MarketHistory_RequestIsConsumedOnce()
     {
         var service = CreateService();
