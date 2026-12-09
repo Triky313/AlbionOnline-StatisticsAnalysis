@@ -230,10 +230,11 @@ public partial class App
     {
         var albionServerDetectionService = new AlbionServerDetectionService();
         ServiceLocator.Register<AlbionServerDetectionService>(albionServerDetectionService);
+        Func<bool> isAodpUploadActive = () => SettingsController.CurrentSettings.IsAodpUploadActive;
         ServiceLocator.Register<AodpService>(new AodpService(
             () => albionServerDetectionService.CurrentServerLocation,
-            new AodpUploadQueue(new AodpHttpUploader()),
-            () => SettingsController.CurrentSettings.IsAodpUploadActive));
+            new AodpUploadQueue(new AodpHttpUploader(), isAodpUploadActive),
+            isAodpUploadActive));
 
         _mainWindowViewModel = new MainWindowViewModel();
         ServiceLocator.Register<MainWindowViewModel>(_mainWindowViewModel);

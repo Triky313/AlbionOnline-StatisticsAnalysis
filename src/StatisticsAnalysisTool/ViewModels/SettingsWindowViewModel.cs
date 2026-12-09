@@ -131,6 +131,7 @@ public class SettingsWindowViewModel : BaseViewModel
         var oldPacketProvider = SettingsController.CurrentSettings.PacketProvider;
         var oldPacketFilter = SettingsController.CurrentSettings.PacketFilter;
         var oldNetworkDevices = GetNetworkDeviceSettingsSnapshot(SettingsController.CurrentSettings.NetworkDevices);
+        var oldIsAodpUploadActive = SettingsController.CurrentSettings.IsAodpUploadActive;
 
 
         SettingsController.CurrentSettings.PacketProvider = (PacketProviderKind) PacketProviderSelection.Value;
@@ -181,6 +182,10 @@ public class SettingsWindowViewModel : BaseViewModel
         Streaming.StreamingServer.ApplySettings(mainWindowViewModel);
 
         SettingsController.CurrentSettings.IsAodpUploadActive = IsAodpUploadActive;
+        if (oldIsAodpUploadActive && !IsAodpUploadActive)
+        {
+            _aodpService?.CancelPendingUploads();
+        }
 
         SetBackupStorageDirPath();
         SetNaviTabVisibilities(mainWindowViewModel);

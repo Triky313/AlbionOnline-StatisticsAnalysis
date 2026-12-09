@@ -64,6 +64,69 @@ public class AodpUploadQueueTests
         Assert.That(uploader.Processed, Is.EqualTo(new[] { "1", "3", "4" }));
     }
 
+    [Test]
+    public async Task DisablingUpload_ClearsPendingJobsAndCancelsRunningUpload()
+    {
+        var enabled = true;
+        var uploader = new ScriptedUploader(failIdentifiers: []);
+        uploader.Gate = new TaskCompletionSource();
+        using var queue = new AodpUploadQueue(uploader, () => enabled);
+        var completed = new List<string>();
+        var done = new TaskCompletionSource();
+        queue.Completed += (job, _) =>
+        {
+            lock (completed)
+            {
+                completed.Add(job.Identifier);
+            }
+
+            if (job.Identifier == "4")
+            {
+                done.TrySetResult();
+            }
+        };
+
+        queue.TryEnqueue(Job("1"));
+        await uploader.Started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        queue.TryEnqueue(Job("2"));
+        queue.TryEnqueue(Job("3"));
+
+        enabled = false;
+        Assert.That(queue.Clear(), Is.EqualTo(2));
+
+        uploader.Gate = null;
+        enabled = true;
+        queue.TryEnqueue(Job("4"));
+
+        await done.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.That(completed, Is.EqualTo(new[] { "4" }));
+        Assert.That(uploader.Processed, Is.EqualTo(new[] { "4" }));
+    }
+
+    [Test]
+    public async Task QueuedJob_IsSkippedWhenUploadIsDisabled()
+    {
+        var enabled = false;
+        var checks = 0;
+        var uploader = new ScriptedUploader(failIdentifiers: []);
+        using var queue = new AodpUploadQueue(uploader, () =>
+        {
+            Interlocked.Increment(ref checks);
+            return enabled;
+        });
+        var done = new TaskCompletionSource();
+        queue.Completed += (_, _) => done.TrySetResult();
+
+        queue.TryEnqueue(Job("1"));
+        Assert.That(SpinWait.SpinUntil(() => Volatile.Read(ref checks) == 1, TimeSpan.FromSeconds(5)), Is.True);
+
+        enabled = true;
+        queue.TryEnqueue(Job("2"));
+
+        await done.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.That(uploader.Processed, Is.EqualTo(new[] { "2" }));
+    }
+
     private sealed class ScriptedUploader(IReadOnlyCollection<string> failIdentifiers) : IAodpUploader
     {
         public TaskCompletionSource? Gate { get; set; }
@@ -75,7 +138,7 @@ public class AodpUploadQueueTests
             Started.TrySetResult();
             if (Gate != null)
             {
-                await Gate.Task;
+                await Gate.Task.WaitAsync(cancellationToken);
             }
 
             lock (Processed)

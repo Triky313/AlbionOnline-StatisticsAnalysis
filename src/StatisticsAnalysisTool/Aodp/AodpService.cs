@@ -100,6 +100,15 @@ public sealed class AodpService : IPacketObserver, INotifyPropertyChanged
         }
     }
 
+    /// <summary>
+    /// Called when the upload gets disabled: drops every pending upload and cancels the running one.
+    /// </summary>
+    public void CancelPendingUploads()
+    {
+        var removed = _queue.Clear();
+        AodpLog.Info($"AODP upload disabled, removed {removed} pending upload(s) and cancelled the running upload if any.");
+    }
+
     public void OnRequest(short operationCode, IReadOnlyDictionary<byte, object> parameters)
     {
         try
